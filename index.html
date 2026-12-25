@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VALORANT エージェント抽選</title>
+  <style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 48px 16px;
+    background: #0f1923;
+    color: #ffffff;
+    font-family: sans-serif;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    letter-spacing: 2px;
+  }
+
+  #result {
+    min-height: 72px;
+    margin: 48px 0;
+    font-size: 48px;
+    font-weight: bold;
+  }
+
+  label,
+  select,
+  button {
+    font-size: 18px;
+  }
+
+  select {
+    margin-right: 12px;
+    padding: 10px;
+  }
+
+  button {
+    padding: 12px 28px;
+    border: none;
+    background: #ff4655;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #e13a47;
+  }
+#teamButton {
+  margin-left: 12px;
+  background: #ffffff;
+  color: #0f1923;
+}
+
+#teamButton:hover {
+  background: #d9d9d9;
+}
+
+#teamResult {
+  margin-top: 36px;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+#teamResult p {
+  margin: 8px 0;
+}
+#agentImage {
+  display: none;
+  width: min(320px, 80vw);
+  height: 360px;
+  object-fit: contain;
+  margin: 24px auto 0;
+}
+#teamResult p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.team-icon {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+#playerNames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.player-name {
+  width: 130px;
+  padding: 10px;
+  font-size: 16px;
+}
+#mapResult {
+  margin-top: 36px;
+}
+
+#mapResult img {
+  width: min(640px, 92vw);
+  border-radius: 12px;
+}
+#mapBan {
+  margin-top: 24px;
+  font-size: 18px;
+}
+
+#mapBanList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  max-width: 720px;
+  margin: 16px auto 0;
+}
+#customNames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto 20px;
+}
+
+.custom-name {
+  width: 130px;
+  padding: 10px;
+  font-size: 16px;
+}
+
+#customButton {
+  padding: 14px 28px;
+  border: none;
+  background: #ff4655;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.custom-teams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.custom-team {
+  width: min(300px, 90vw);
+  padding: 20px;
+  background: #1a2a38;
+  border-radius: 12px;
+}
+
+.custom-team ul {
+  padding: 0;
+  list-style: none;
+  font-size: 22px;
+  line-height: 1.8;
+}
+.custom-player {
+  display: flex;
+  gap: 6px;
+}
+
+.custom-rank {
+  padding: 10px 6px;
+  font-size: 16px;
+}
+  @media (max-width: 600px) {
+    #result {
+      font-size: 36px;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1>VALORANT エージェント抽選</h1>
+  <img id="agentImage" alt="">
+  <p id="result">ボタンを押してね</p>
+  <label for="roleSelect">ロール：</label>
+<select id="roleSelect">
+  <option value="すべて">すべて</option>
+  <option value="デュエリスト">デュエリスト</option>
+  <option value="イニシエーター">イニシエーター</option>
+  <option value="コントローラー">コントローラー</option>
+  <option value="センチネル">センチネル</option>
+</select>
+  </select>
+<button id="drawButton">抽選する</button>
+<button id="teamButton">5人チーム抽選</button>
+<div id="playerNames">
+  <input class="player-name" type="text" placeholder="プレイヤー1">
+  <input class="player-name" type="text" placeholder="プレイヤー2">
+  <input class="player-name" type="text" placeholder="プレイヤー3">
+  <input class="player-name" type="text" placeholder="プレイヤー4">
+  <input class="player-name" type="text" placeholder="プレイヤー5">
+</div>
+<div id="teamResult"></div>
+<h2>10人カスタム チーム分け</h2>
+
+<div id="customNames">
+  <input class="custom-name" type="text" placeholder="プレイヤー1">
+  <input class="custom-name" type="text" placeholder="プレイヤー2">
+  <input class="custom-name" type="text" placeholder="プレイヤー3">
+  <input class="custom-name" type="text" placeholder="プレイヤー4">
+  <input class="custom-name" type="text" placeholder="プレイヤー5">
+  <input class="custom-name" type="text" placeholder="プレイヤー6">
+  <input class="custom-name" type="text" placeholder="プレイヤー7">
+  <input class="custom-name" type="text" placeholder="プレイヤー8">
+  <input class="custom-name" type="text" placeholder="プレイヤー9">
+  <input class="custom-name" type="text" placeholder="プレイヤー10">
+</div>
+
+<button id="customButton">チーム分けする</button>
+<div id="customResult"></div>
+<details id="mapBan">
+  <summary>マップBAN設定</summary>
+  <div id="mapBanList"></div>
+</details>
+<div id="mapResult"></div>
+<script>
+const agents = [
+  { name: "ジェット", role: "デュエリスト" },
+  { name: "フェニックス", role: "デュエリスト" },
+  { name: "レイズ", role: "デュエリスト" },
+  { name: "レイナ", role: "デュエリスト" },
+  { name: "ヨル", role: "デュエリスト" },
+  { name: "ネオン", role: "デュエリスト" },
+  { name: "アイソ", role: "デュエリスト" },
+  { name: "ウェイレイ", role: "デュエリスト" },
+  { name: "ハッシュ", role: "デュエリスト" },
+  { name: "ソーヴァ", role: "イニシエーター" },
+  { name: "ブリーチ", role: "イニシエーター" },
+  { name: "スカイ", role: "イニシエーター" },
+  { name: "KAY/O", role: "イニシエーター" },
+  { name: "フェイド", role: "イニシエーター" },
+  { name: "ゲッコー", role: "イニシエーター" },
+  { name: "テホ", role: "イニシエーター" },
+  { name: "ブリムストーン", role: "コントローラー" },
+  { name: "ヴァイパー", role: "コントローラー" },
+  { name: "オーメン", role: "コントローラー" },
+  { name: "アストラ", role: "コントローラー" },
+  { name: "ハーバー", role: "コントローラー" },
+  { name: "クローヴ", role: "コントローラー" },
+  { name: "ミクス", role: "コントローラー" },
+  { name: "セージ", role: "センチネル" },
+  { name: "サイファー", role: "センチネル" },
+  { name: "キルジョイ", role: "センチネル" },
+  { name: "チェンバー", role: "センチネル" },
+  { name: "デッドロック", role: "センチネル" },
+  { name: "ヴァイス", role: "センチネル" },
+  { name: "ヴィトー", role: "センチネル" }
+];
+
+const englishNames = {
+  "ジェット": "Jett", "フェニックス": "Phoenix", "レイズ": "Raze",
+  "レイナ": "Reyna", "ヨル": "Yoru", "ネオン": "Neon",
+  "アイソ": "Iso", "ウェイレイ": "Waylay", "ハッシュ": "Hush",
+  "ソーヴァ": "Sova", "ブリーチ": "Breach", "スカイ": "Skye",
+  "KAY/O": "KAY/O", "フェイド": "Fade", "ゲッコー": "Gekko",
+  "テホ": "Tejo", "ブリムストーン": "Brimstone", "ヴァイパー": "Viper",
+  "オーメン": "Omen", "アストラ": "Astra", "ハーバー": "Harbor",
+  "クローヴ": "Clove", "ミクス": "Miks", "セージ": "Sage",
+  "サイファー": "Cypher", "キルジョイ": "Killjoy", "チェンバー": "Chamber",
+  "デッドロック": "Deadlock", "ヴァイス": "Vyse", "ヴィトー": "Veto"
+};
+
+const agentImage = document.getElementById("agentImage");
+let agentImages = {};
+
+fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=en-US")
+  .then(response => response.json())
+  .then(data => {
+    data.data.forEach(apiAgent => {
+      agentImages[apiAgent.displayName] = apiAgent;
+    });
+    fetch("https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=en-US")
+  .then(response => response.json())
+  .then(data => {
+    data.data.forEach(apiAgent => {
+      agentImages[apiAgent.displayName] = apiAgent;
+    });
+
+    data.data.forEach(apiAgent => {
+      const preload = new Image();
+      preload.src = apiAgent.fullPortrait || apiAgent.displayIcon;
+      const iconPreload = new Image();
+      iconPreload.src = apiAgent.displayIcon;
+    });
+  })
+  .catch(error => console.log("画像を読み込めませんでした", error));
+  })
+  .catch(error => console.log("画像を読み込めませんでした", error));
+const maps = [
+  { name: "アセント", englishName: "Ascent" },
+  { name: "バインド", englishName: "Bind" },
+  { name: "ヘイヴン", englishName: "Haven" },
+  { name: "スプリット", englishName: "Split" },
+  { name: "アイスボックス", englishName: "Icebox" },
+  { name: "ブリーズ", englishName: "Breeze" },
+  { name: "フラクチャー", englishName: "Fracture" },
+  { name: "パール", englishName: "Pearl" },
+  { name: "ロータス", englishName: "Lotus" },
+  { name: "サンセット", englishName: "Sunset" },
+  { name: "アビス", englishName: "Abyss" },
+  { name: "カロード", englishName: "Corrode" },
+  { name: "サミット", englishName: "Summit" }
+];
+
+let bannedMaps = JSON.parse(localStorage.getItem("bannedMaps") || "[]");
+const mapBanList = document.getElementById("mapBanList");
+
+maps.forEach(map => {
+  const label = document.createElement("label");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = bannedMaps.includes(map.englishName);
+
+  checkbox.addEventListener("change", () => {
+    bannedMaps = checkbox.checked
+      ? [...bannedMaps, map.englishName]
+      : bannedMaps.filter(name => name !== map.englishName);
+    localStorage.setItem("bannedMaps", JSON.stringify(bannedMaps));
+  });
+
+  label.append(checkbox, map.name);
+  mapBanList.appendChild(label);
+});
+const mapResult = document.getElementById("mapResult");
+let mapImages = {};
+
+fetch("https://valorant-api.com/v1/maps?language=en-US")
+  .then(response => response.json())
+  .then(data => {
+    data.data.forEach(apiMap => {
+      mapImages[apiMap.displayName] = apiMap;
+      const preload = new Image();
+      preload.src = apiMap.splash;
+    });
+  })
+  .catch(error => console.log("マップ画像を読み込めませんでした", error));
+  const result = document.getElementById("result");
+const drawButton = document.getElementById("drawButton");
+const roleSelect = document.getElementById("roleSelect");
+
+drawButton.addEventListener("click", () => {
+  const selectedRole = roleSelect.value;
+  const candidates = selectedRole === "すべて"
+    ? agents
+    : agents.filter(agent => agent.role === selectedRole);
+
+  drawButton.disabled = true;
+  let count = 0;
+
+  const timer = setInterval(() => {
+    const index = Math.floor(Math.random() * candidates.length);
+    const agent = candidates[index];
+    result.textContent = agent.name + "（" + agent.role + "）";
+    const apiAgent = agentImages[englishNames[agent.name]];
+if (apiAgent) {
+  agentImage.src = apiAgent.fullPortrait || apiAgent.displayIcon;
+  agentImage.alt = agent.name;
+  agentImage.style.display = "block";
+}
+    count++;
+
+    if (count >= 20) {
+      clearInterval(timer);
+      drawButton.disabled = false;
+    }
+  }, 50);
+});
+const teamButton = document.getElementById("teamButton");
+const teamResult = document.getElementById("teamResult");
+
+teamButton.addEventListener("click", () => {
+  const roles = [
+    "デュエリスト",
+    "イニシエーター",
+    "コントローラー",
+    "センチネル"
+  ];
+
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  const team = roles.map(role =>
+    pickRandom(agents.filter(agent => agent.role === role))
+  );
+
+  const remaining = agents.filter(agent => !team.includes(agent));
+  team.push(pickRandom(remaining));
+
+  const playerNames = [...document.querySelectorAll(".player-name")]
+  .map((input, index) => input.value.trim() || `プレイヤー${index + 1}`);
+
+for (let i = playerNames.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [playerNames[i], playerNames[j]] = [playerNames[j], playerNames[i]];
+}
+const availableMaps = maps.filter(
+  map => !bannedMaps.includes(map.englishName)
+);
+const map = availableMaps.length ? pickRandom(availableMaps) : null;
+
+if (map) {
+  const apiMap = mapImages[map.englishName];
+  mapResult.innerHTML = `<h2>マップ：${map.name}</h2>` +
+    (apiMap ? `<img src="${apiMap.splash}" alt="${map.name}">` : "");
+} else {
+  mapResult.innerHTML = "<h2>マップ：全部BANされてるよ</h2>";
+}
+teamResult.innerHTML = team
+  .map((agent, index) => {
+    const apiAgent = agentImages[englishNames[agent.name]];
+    const icon = apiAgent
+      ? `<img class="team-icon" src="${apiAgent.displayIcon}" alt="${agent.name}">`
+      : "";
+   return `<p>${icon}<span>${playerNames[index]}：${agent.name}（${agent.role}）</span></p>`;
+  })
+  .join("");
+});
+const rankTiers = [
+  "アイアン", "ブロンズ", "シルバー", "ゴールド",
+  "プラチナ", "ダイヤモンド", "アセンダント", "イモータル"
+];
+
+const ranks = [];
+rankTiers.forEach(tier => {
+  [1, 2, 3].forEach(division => {
+    ranks.push({
+      name: `${tier}${division}`,
+      score: ranks.length + 1
+    });
+  });
+});
+ranks.push({ name: "レディアント", score: ranks.length + 1 });
+
+document.querySelectorAll(".custom-name").forEach(input => {
+  const wrapper = document.createElement("div");
+  wrapper.className = "custom-player";
+
+  const select = document.createElement("select");
+  select.className = "custom-rank";
+
+  ranks.forEach(rank => {
+    const option = document.createElement("option");
+    option.value = rank.name;
+    option.textContent = rank.name;
+    select.appendChild(option);
+  });
+  select.value = "ゴールド2";
+
+  input.replaceWith(wrapper);
+  wrapper.append(input, select);
+});
+const customButton = document.getElementById("customButton");
+const customResult = document.getElementById("customResult");
+
+customButton.addEventListener("click", () => {
+  const nameInputs = [...document.querySelectorAll(".custom-name")];
+  const rankSelects = [...document.querySelectorAll(".custom-rank")];
+
+  const players = nameInputs.map((input, index) => {
+    const rank = ranks.find(item => item.name === rankSelects[index].value);
+    return {
+      name: input.value.trim() || `プレイヤー${index + 1}`,
+      rankName: rank.name,
+      score: rank.score
+    };
+  });
+
+  const totalScore = players.reduce((sum, player) => sum + player.score, 0);
+  const candidates = [];
+  let smallestDifference = Infinity;
+
+  for (let mask = 0; mask < 1024; mask++) {
+    const teamA = players.filter((_, index) => mask & (1 << index));
+    if (teamA.length !== 5 || !(mask & 1)) continue;
+
+    const scoreA = teamA.reduce((sum, player) => sum + player.score, 0);
+    const difference = Math.abs(totalScore - scoreA * 2);
+    smallestDifference = Math.min(smallestDifference, difference);
+    candidates.push({ mask, difference });
+  }
+
+  const goodCandidates = candidates.filter(
+    candidate => candidate.difference <= smallestDifference + 2
+  );
+  const chosen = goodCandidates[
+    Math.floor(Math.random() * goodCandidates.length)
+  ];
+
+  const teams = [
+    players.filter((_, index) => chosen.mask & (1 << index)),
+    players.filter((_, index) => !(chosen.mask & (1 << index)))
+  ];
+
+  customResult.innerHTML = "";
+  const wrapper = document.createElement("div");
+  wrapper.className = "custom-teams";
+
+  teams.forEach((team, index) => {
+    const box = document.createElement("div");
+    box.className = "custom-team";
+
+    const teamScore = team.reduce((sum, player) => sum + player.score, 0);
+    const title = document.createElement("h3");
+    title.textContent =
+      `${index === 0 ? "チームA" : "チームB"}（合計${teamScore}）`;
+
+    const list = document.createElement("ul");
+    team.forEach(player => {
+      const item = document.createElement("li");
+      item.textContent = `${player.name}（${player.rankName}）`;
+      list.appendChild(item);
+    });
+
+    box.append(title, list);
+    wrapper.appendChild(box);
+  });
+
+  customResult.appendChild(wrapper);
+});
+</script>
+</body>
+</html>
